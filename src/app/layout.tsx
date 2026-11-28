@@ -1,4 +1,3 @@
-import SupportChat from "@/components/landing/SupportChat";
 import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider, noFlashThemeScript } from "@/components/theme/ThemeProvider";
@@ -16,28 +15,28 @@ import { I18nProvider } from "@/i18n/I18nProvider";
 export const metadata: Metadata = {
   title: "PetSquare — Discover Better Deals. Find Trusted Pet Care.",
   description:
-    "Discover pet stores, products, services and exclusive deals from trusted vendors across Europe, all in one place.",
+    "Compare offers from participating retailers and discover local pet care in Austria.",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const requestedLocale = (await headers()).get("x-petsquare-locale") ?? defaultLocale;
   const locale = isLocale(requestedLocale) ? requestedLocale : defaultLocale;
   return (
-    <html lang={locale} className="h-full antialiased">
+    <html lang={locale} className="h-full antialiased" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
           rel="stylesheet"
         />
         {/* Sets data-theme before first paint if the user previously chose
-            Midnight OLED, so there's no flash of the default Nord & Forest
-            theme on load. Default (Nord & Forest) needs no attribute. */}
+            Midnight, so there's no flash of the default Daylight
+            theme on load. Daylight needs no attribute. */}
         <script dangerouslySetInnerHTML={{ __html: noFlashThemeScript }} />
       </head>
       <body className="min-h-full flex flex-col bg-paper">
-        <ThemeProvider><I18nProvider locale={locale}>{children}<SupportChat /></I18nProvider></ThemeProvider>
+        <ThemeProvider><I18nProvider locale={locale}>{children}</I18nProvider></ThemeProvider>
       </body>
     </html>
   );

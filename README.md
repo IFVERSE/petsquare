@@ -2,7 +2,7 @@
 
 # 🐾 PetSquare
 
-**A personalized pet-deals marketplace for Europe — real vendors, real discounts, matched to your pet.**
+**Compare pet essentials and find local care in Austria.**
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
@@ -17,35 +17,13 @@ _Phases 1–6 shipped · Phase 7 (i18n) next_
 
 ---
 
-## ✨ What is this?
+## What is this?
 
-PetSquare finds real deals from real pet-care vendors — shops, groomers,
-vets — across Europe, and ranks them for _your_ pet. It's a full-stack app
-with its own web scraper, role-based admin system, a vendor self-service
-dashboard, and a Groq-powered AI assistant. Not a prototype with mock
-screens — real auth, a real database, and a real (if imperfect) discovery
-pipeline behind it.
+PetSquare compares pet products from approved Austrian affiliate partners and helps pet owners find reviewed local providers. Customers buy from the retailer or contact the provider directly.
 
-> 💡 **No backend? No problem.** The entire frontend runs standalone on mock
-> data with zero setup — see [Running without Supabase](#-running-without-supabase).
+See the [Austria affiliate launch guide](docs/affiliate-launch.md) for the current catalogue, partner approval and feed configuration.
 
 ---
-
-## 🖼️ At a glance
-
-|                                    |                                                                   |
-| ---------------------------------- | ----------------------------------------------------------------- |
-| 🏪 **Vendor directory & profiles** | Real, scraped, or vendor-submitted businesses                     |
-| 🏷️ **Live deals feed**             | The signature die-cut "price tag" card, everywhere                |
-| 🐕 **Pet Owner Dashboard**         | Pet profiles, personalized picks, saved items, price alerts       |
-| 🤖 **AI Pet Assistant**            | Groq-powered chat, pet-aware, medically cautious                  |
-| 🧑‍💼 **Vendor Dashboard**            | Onboarding, deal management, real analytics, inbox                |
-| 🛡️ **Full Admin Panel**            | Moderation, RBAC, audit log, scraper monitor                      |
-| 🎨 **Dual themes**                 | Nord & Forest (default) · Midnight OLED                           |
-| 🌍 **10 languages planned**        | `en de fr it es pl ro cs hu pt` — routing built, translation next |
-
----
-
 ## 🚀 Quick start
 
 ```bash
@@ -62,6 +40,7 @@ That's it for the UI. For the real backend:
 2. In the **SQL Editor**, run in order:
    - `supabase/schema.sql`
    - `supabase/seed.sql`
+   - `supabase/migrations/202611280001_affiliate_feeds.sql`
 3. Copy your keys from **Settings → API** into `.env.local`:
 
    ```dotenv
@@ -83,42 +62,15 @@ That's it for the UI. For the real backend:
 
 </details>
 
-<details>
-<summary><strong>🤖 AI Assistant setup (Groq — free)</strong></summary>
+### Approved partner feed setup
 
-```dotenv
-GROQ_API_KEY=your-groq-api-key
-TAVILY_API_KEY=your-tavily-api-key
-GROQ_MODEL=openai/gpt-oss-20b
-```
-
-Get a free key at [console.groq.com](https://console.groq.com). Without it,
-`/dashboard/assistant` shows a clear "not configured" message instead of
-failing silently.
-
-</details>
-
-<details>
-<summary><strong>🕸️ Scraper & Zooplus cache setup</strong></summary>
-
-- Vendor/product discovery uses OpenStreetMap by default — see
-  [`docs/osm-scraper.md`](docs/osm-scraper.md).
-- Admins with `scraper.manage` can run a bounded discovery from `/admin/scraper`
-  on desktop or mobile. Set `SUPABASE_SERVICE_ROLE_KEY` on the server (including
-  Vercel) and apply the vendor discovery migration first. Validated vendors and
-  deals appear in the public directories after the run finishes.
-- The Zooplus product cache runs via Apify on a 6-hour Vercel cron and
-  writes into Supabase; live pages only ever read the cache, never trigger
-  a paid run on visit. Run `supabase/apify-pet-data.sql` once, then set
-  `APIFY_API_TOKEN` and `CRON_SECRET` per `.env.example`.
-
-</details>
+Use the [Austria affiliate launch guide](docs/affiliate-launch.md) to configure approved Awin feeds and run the importer. The shop and deals remain empty until a configured feed is synced.
 
 ### 🧪 Running without Supabase
 
 No `.env.local`? The app notices and gracefully degrades:
 
-- Landing, vendor directory, deals, profiles → render mock data, fully styled
+- Landing, shop, deals and services render with empty catalogue states.
 - Sign-in/sign-up → clear "not configured yet" notice, no crash
 - `/admin` → redirects to `/admin/unauthorized`
 

@@ -1,66 +1,33 @@
 "use client";
 
-import { motion } from "framer-motion";
+import Image from "next/image";
+import Link from "next/link";
 import { MapPin } from "lucide-react";
-import { vendors } from "@/lib/mock-data";
+import { useI18n } from "@/i18n/I18nProvider";
 
-const services = ["Pet Stores", "Veterinarians", "Groomers", "Pet Hotels", "Dog Walkers", "Training"];
-
-// Rough relative positions for a stylized (non-Google) map preview.
-const pins = [
-  { top: "28%", left: "38%" }, { top: "55%", left: "62%" }, { top: "40%", left: "70%" },
-  { top: "68%", left: "30%" }, { top: "20%", left: "58%" }, { top: "60%", left: "48%" },
-];
+const services = ["Veterinarians", "Groomers", "Trainers", "Pet sitting & boarding"];
 
 export default function NearbyPreview() {
-  return (
-    <section className="mx-auto max-w-7xl px-5 py-16 lg:px-8">
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.97 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="relative h-80 overflow-hidden rounded-3xl bg-sage-light lg:h-96"
-        >
-          <div className="absolute inset-0 opacity-40 [background-image:radial-gradient(circle,_#16264A_1px,_transparent_1px)] [background-size:22px_22px]" />
-          {pins.map((p, i) => (
-            <motion.div
-              key={i}
-              initial={{ scale: 0 }}
-              whileInView={{ scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.08, type: "spring", stiffness: 250 }}
-              style={{ top: p.top, left: p.left }}
-              className="absolute flex -translate-x-1/2 -translate-y-full flex-col items-center"
-            >
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-abyss text-white shadow-md">
-                <MapPin className="h-4.5 w-4.5" fill="currentColor" />
-              </div>
-            </motion.div>
-          ))}
-          <div className="absolute bottom-4 left-4 rounded-xl bg-surface/95 px-3 py-2 text-xs font-medium text-navy shadow-md">
-            {vendors.length} vendors nearby · map preview
-          </div>
-        </motion.div>
+  const { href } = useI18n();
+  const mapPath = href("/vendors?view=map");
 
-        <div>
-          <p className="font-data text-xs uppercase tracking-widest text-navy/50">📍 Around you</p>
-          <h2 className="mt-1 font-display text-3xl text-navy">Pet Services & Stores Near You</h2>
-          <ul className="mt-5 grid grid-cols-2 gap-3">
-            {services.map((s) => (
-              <li key={s} className="flex items-center gap-2 text-sm text-navy/70">
-                <span className="h-1.5 w-1.5 rounded-full bg-tangerine" /> {s}
-              </li>
-            ))}
+  return (
+    <section className="mx-auto max-w-7xl px-5 py-10 lg:px-8">
+      <div className="grid overflow-hidden rounded-3xl border border-paper-dim bg-surface shadow-card md:grid-cols-2">
+        <div className="relative min-h-56 bg-brand-tint">
+          <Image src="/images/categories/veterinary.jpg" alt="" fill sizes="(max-width: 767px) 100vw, 620px" className="object-cover" />
+        </div>
+        <div className="p-6 sm:p-10">
+          <MapPin aria-hidden="true" size={26} className="mb-3 text-brand-blue" />
+          <h2 className="text-3xl font-extrabold tracking-tight text-navy">Find care close to home</h2>
+          <p className="mt-2 text-navy/75">Find local providers and compare the practical details before getting in touch.</p>
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {services.map((service) => <li key={service} className="rounded-lg bg-brand-tint px-3 py-1.5 text-sm font-semibold text-brand-blue">{service}</li>)}
           </ul>
-          <a
-            href="/auth/sign-in?next=/vendors?view=map"
-            className="mt-6 inline-block rounded-full bg-abyss px-6 py-3 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
-          >
-            Explore Vendors Near Me →
-          </a>
-          <p className="mt-2 text-xs text-navy/40">Full map & directions unlock after sign-in.</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link href={href("/services")} className="inline-flex min-h-11 items-center rounded-xl bg-tangerine px-4 text-sm font-bold text-white hover:bg-tangerine-light">Find a service</Link>
+            <Link href={href(`/auth/sign-in?next=${encodeURIComponent(mapPath)}`)} className="inline-flex min-h-11 items-center rounded-xl border border-paper-dim px-4 text-sm font-bold text-navy hover:bg-paper">Open the vendor map</Link>
+          </div>
         </div>
       </div>
     </section>

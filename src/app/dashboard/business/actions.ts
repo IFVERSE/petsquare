@@ -23,6 +23,11 @@ export async function createVendorListing(formData: FormData) {
   const category = String(formData.get("category") || "").trim();
   if (!name || !category) return { error: "Business name and category are required." };
 
+  const city = String(formData.get("city") || "").trim();
+  if (!city || city.length > 80) return { error: "Enter your Austrian city." };
+  const { data: austria } = await supabase.from("countries").select("id").eq("code", "AT").maybeSingle();
+  if (!austria) return { error: "Austria is missing from the listing configuration." };
+
   const baseSlug = slugify(name);
   const slug = `${baseSlug}-${user.id.slice(0, 6)}`;
 
@@ -30,6 +35,8 @@ export async function createVendorListing(formData: FormData) {
     owner_id: user.id,
     slug,
     name,
+    service_city: city,
+    country_id: austria.id,
     category,
     species: formData.getAll("species"),
     phone: String(formData.get("phone") || "").trim() || null,

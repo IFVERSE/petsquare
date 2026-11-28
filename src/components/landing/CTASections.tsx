@@ -1,86 +1,64 @@
 "use client";
+
 import Link from "next/link";
-
-import { motion } from "framer-motion";
-
-const petIcons = [
-  { emoji: "🐶", label: "Dog" }, { emoji: "🐱", label: "Cat" }, { emoji: "🐦", label: "Bird" },
-  { emoji: "🐟", label: "Fish" }, { emoji: "🐰", label: "Small Mammal" }, { emoji: "🦎", label: "Exotic" },
-];
+import { Check, PawPrint, Store } from "lucide-react";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export function PersonalizeCTA() {
+  const { href } = useI18n();
+
   return (
-    <section className="bg-sage-light py-16">
-      <div className="mx-auto max-w-3xl px-5 text-center lg:px-8">
-        <h2 className="font-display text-3xl text-navy">💙 Make PetSquare Personal</h2>
-        <p className="mt-2 text-navy/70">
-          Tell us about your pet and we&apos;ll help you discover relevant products, services and deals.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          {petIcons.map((p) => (
-            <span key={p.label} className="flex items-center gap-1.5 rounded-full bg-surface px-4 py-2 text-sm text-navy shadow-sm">
-              {p.emoji} {p.label}
-            </span>
-          ))}
+    <section id="for-business" className="mx-auto max-w-7xl scroll-mt-32 px-5 py-10 lg:px-8">
+      <div className="home-path-products flex flex-wrap items-center justify-between gap-6 rounded-3xl p-6 text-white sm:p-10">
+        <div>
+          <PawPrint aria-hidden="true" size={28} className="mb-3" />
+          <h2 className="text-3xl font-extrabold tracking-tight">Make PetSquare personal</h2>
+          <p className="mt-2 max-w-xl text-white/90">Create profiles for your pets and keep their care reminders, saved deals and vendors in one place.</p>
         </div>
-        <Link
-          href="/auth/sign-up"
-          className="mt-7 inline-block rounded-full bg-sage px-7 py-3 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
-        >
-          Personalize My PetSquare →
-        </Link>
-        <p className="mt-2 text-xs text-navy/40">Sign in required — this builds your pet&apos;s profile.</p>
+        <Link href={href("/dashboard/pets")} className="inline-flex min-h-11 items-center rounded-xl bg-white px-5 text-sm font-bold text-[#10264b] hover:bg-[#eaf2ff]">Manage pet profiles</Link>
       </div>
     </section>
   );
 }
 
+const benefits = ["Free basic listing", "Customer enquiries", "Profile and contact analytics"];
+
 export function VendorCTA() {
-  const benefits = ["Business profile", "Product listings", "Deal promotion", "Customer discovery", "Analytics", "Referral visibility"];
+  const { href } = useI18n();
+
   return (
-    <section className="bg-abyss py-16">
-      <div className="mx-auto max-w-5xl px-5 text-center lg:px-8">
-        <h2 className="font-display text-3xl text-white">🏪 Are You a Pet Business?</h2>
-        <p className="mx-auto mt-2 max-w-xl text-white/60">
-          Get discovered by pet owners actively looking for products, services and great deals.
-        </p>
-        <div className="mx-auto mt-6 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-3">
-          {benefits.map((b) => (
-            <span key={b} className="rounded-xl bg-white/10 px-3 py-2 text-sm text-white/80">{b}</span>
-          ))}
+    <section id="for-business" className="mx-auto max-w-7xl scroll-mt-32 px-5 py-10 lg:px-8">
+      <div className="grid items-center gap-7 rounded-3xl border border-paper-dim bg-surface p-6 shadow-card md:grid-cols-2 sm:p-10">
+        <div>
+          <Store aria-hidden="true" size={28} className="mb-3 text-brand-blue" />
+          <h2 className="text-3xl font-extrabold tracking-tight text-navy">Grow your pet business</h2>
+          <p className="mt-2 text-navy/75">Reach pet owners looking for products, local services and deals.</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link href={href("/vendors/list-your-business")} className="inline-flex min-h-11 items-center rounded-xl bg-tangerine px-4 text-sm font-bold text-white hover:bg-tangerine-light">List your business</Link>
+            <Link href={href("/vendors/partner")} className="inline-flex min-h-11 items-center rounded-xl border border-paper-dim px-4 text-sm font-bold text-navy hover:bg-paper">Partner with PetSquare</Link>
+          </div>
         </div>
-        <div className="mt-7 flex flex-wrap justify-center gap-3">
-          <Link href="/vendors/list-your-business" className="rounded-full bg-tangerine px-6 py-3 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5">
-            List Your Business
-          </Link>
-          <Link href="/vendors/partner" className="rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10">
-            Partner With PetSquare
-          </Link>
-        </div>
-        <p className="mt-2 text-xs text-white/40">Sign up required before your business can be listed.</p>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {benefits.map((benefit) => <li key={benefit} className="flex items-center gap-2 rounded-xl bg-paper px-4 py-3 text-sm font-semibold text-navy"><Check aria-hidden="true" className="shrink-0 text-brand-blue" size={16} />{benefit}</li>)}
+        </ul>
       </div>
     </section>
   );
 }
 
 export function FinalCTA() {
+  const { href } = useI18n();
+
   return (
-    <motion.section
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6 }}
-      className="bg-tangerine py-16 text-center"
-    >
-      <div className="mx-auto max-w-2xl px-5 lg:px-8">
-        <h2 className="font-display text-3xl text-white">🐾 Your Pet Deserves the Best.</h2>
-        <p className="mt-2 text-white/85">
-          Discover trusted pet businesses, products, services and deals — all in one place.
-        </p>
-        <Link href="/deals" className="mt-6 inline-block rounded-full bg-abyss px-8 py-3 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5">
-          Explore PetSquare →
-        </Link>
+    <section className="mx-auto max-w-7xl px-5 pb-14 pt-6 lg:px-8">
+      <div className="rounded-3xl border border-paper-dim bg-brand-tint p-8 text-center sm:p-12">
+        <h2 className="text-3xl font-extrabold tracking-tight text-navy">Make every day a little better for your pet</h2>
+        <p className="mt-2 text-navy/75">Compare products, find local care and save your favourites.</p>
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          <Link href={href("/auth/sign-up")} className="inline-flex min-h-11 items-center rounded-xl bg-tangerine px-5 text-sm font-bold text-white hover:bg-tangerine-light">Create an account</Link>
+          <Link href={href("/pet-data")} className="inline-flex min-h-11 items-center rounded-xl border border-paper-dim bg-surface px-5 text-sm font-bold text-navy hover:bg-paper">Browse products</Link>
+        </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

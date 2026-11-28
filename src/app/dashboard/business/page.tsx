@@ -1,60 +1,31 @@
 import { createClient } from "@/lib/supabase/server";
 import VendorOnboarding from "@/components/dashboard/VendorOnboarding";
-import BusinessDashboard from "@/components/dashboard/BusinessDashboard";
+import ServiceBusiness from "@/components/dashboard/ServiceBusiness";
 
 export default async function BusinessPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: vendor } = await supabase.from("vendors").select("id, slug, name, status, category, address, website, phone, service_city")
+    .eq("owner_id", user!.id).maybeSingle();
 
-  const { data: vendor } = await supabase
-    .from("vendors")
-    .select("id, slug, name, category, status, website, phone, address, business_status")
-    .eq("owner_id", user!.id)
-    .maybeSingle();
+  if (!vendor) return <>
+    <h1 className="text-4xl font-extrabold tracking-tight text-navy">Business portal</h1>
+    <p className="mt-2 text-navy/70">Create a free business listing and submit it for review.</p>
+    <VendorOnboarding />
+  </>;
 
-  if (!vendor) {
-    return (
-      <div>
-        <h1 className="font-display text-2xl text-navy">🏪 My Business</h1>
-        <p className="mt-1 text-sm text-navy/50">
-          Create your PetSquare business profile to start listing products and deals.
-        </p>
-        <VendorOnboarding />
-      </div>
-    );
-  }
-
-  const [{ data: products }, { data: events }, { data: messages }, { count: savedCount }] = await Promise.all([
-    supabase
-      .from("products")
-      .select("id, name, image_url, original_price, discount_price, discount_percent, currency, availability, status, deal_ends_at, source, last_checked")
-      .eq("vendor_id", vendor.id)
-      .order("last_checked", { ascending: false }),
-    supabase.from("vendor_events").select("event_type").eq("vendor_id", vendor.id),
-    supabase
-      .from("vendor_messages")
-      .select("id, message, read_at, created_at, sender_id, profiles(full_name, email)")
-      .eq("vendor_id", vendor.id)
-      .order("created_at", { ascending: false }),
-    supabase.from("saved_items").select("*", { count: "exact", head: true }).eq("item_type", "vendor").eq("item_id", vendor.id),
+  const [{ count: profileViews }, { count: contactClicks }, { count: enquiries }, { data: messages }] = await Promise.all([
+    supabase.from("vendor_events").select("id", { count: "exact", head: true }).eq("vendor_id", vendor.id).eq("event_type", "profile_view"),
+    supabase.from("vendor_events").select("id", { count: "exact", head: true }).eq("vendor_id", vendor.id).eq("event_type", "contact_click"),
+    supabase.from("vendor_messages").select("id", { count: "exact", head: true }).eq("vendor_id", vendor.id),
+    supabase.from("vendor_messages").select("id, message, created_at, read_at, reply_email").eq("vendor_id", vendor.id).order("created_at", { ascending: false }).limit(25),
   ]);
+  const listingStatus = { pending: "In review", verified: "Published", rejected: "Rejected", suspended: "Suspended" }[vendor.status as string] ?? vendor.status;
 
-  const eventCounts = { profile_view: 0, website_click: 0, contact_click: 0, directions_click: 0 };
-  for (const e of events ?? []) {
-    if (e.event_type in eventCounts) eventCounts[e.event_type as keyof typeof eventCounts] += 1;
-  }
-
-  return (
-    <BusinessDashboard
-      vendor={vendor}
-      products={products ?? []}
-      messages={(messages ?? []).map((m) => ({
-        ...m,
-        sender: Array.isArray(m.profiles) ? m.profiles[0] : m.profiles,
-      }))}
-      analytics={{ ...eventCounts, saved: savedCount ?? 0 }}
-    />
-  );
+  return <ServiceBusiness vendor={vendor} stats={[
+    ["Profile views", profileViews ?? 0],
+    ["Contact clicks", contactClicks ?? 0],
+    ["Listing status", listingStatus],
+    ["Plan", "Free"],
+  ]} enquiries={enquiries ?? 0} messages={messages ?? []} />;
 }

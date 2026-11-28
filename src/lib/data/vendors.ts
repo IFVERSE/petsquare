@@ -21,6 +21,7 @@ type VendorRow = {
   business_status: string | null;
   badges: string[] | null;
   last_verified: string | null;
+  service_city?: string | null;
   cities: { name: string } | { name: string }[] | null;
   countries: { name: string; code: string } | { name: string; code: string }[] | null;
 };
@@ -52,7 +53,7 @@ function mapVendorRow(row: VendorRow, productCounts: Map<string, { total: number
     coverImageUrl: row.cover_image_url || "",
     rating: row.google_rating ?? 0,
     reviewCount: row.review_count ?? 0,
-    city: city?.name ?? "",
+    city: row.service_city || city?.name || "",
     country: country?.name ?? "",
     countryCode: country?.code ?? "",
     address: row.address ?? "",
@@ -143,4 +144,26 @@ export async function getVendorBySlug(slug: string): Promise<Vendor | null> {
 export async function getVendorById(id: string): Promise<Vendor | null> {
   const all = await getVendors();
   return all.find((v) => v.id === id) ?? null;
+}
+
+async function readAustrianServiceVendors(slug?: string): Promise<Vendor[]> {
+  if (!isSupabaseConfigured) return [];
+  const supabase = await createClient();
+  const query = supabase.from("vendors")
+    .select("id, slug, name, category, species, logo_url, cover_image_url, google_rating, review_count, address, service_city, lat, lng, phone, website, place_id, business_status, badges, last_verified, cities(name), countries!inner(name, code)")
+    .eq("status", "verified").eq("source", "vendor_submitted").eq("countries.code", "AT").neq("category", "retailer")
+    .order("name");
+  if (slug) query.eq("slug", slug);
+  const { data, error } = await query;
+  if (error || !data) return [];
+  return data.map(row => mapVendorRow(row as unknown as VendorRow, new Map()));
+}
+
+
+export async function getAustrianServiceVendors() {
+  return readAustrianServiceVendors();
+}
+
+export async function getAustrianServiceVendor(slug: string) {
+  return (await readAustrianServiceVendors(slug))[0] ?? null;
 }

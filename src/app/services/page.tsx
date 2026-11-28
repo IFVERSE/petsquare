@@ -1,11 +1,11 @@
 import Navbar from "@/components/landing/Navbar";
 import Footer from "@/components/landing/Footer";
-import ServiceFinder from "@/components/services/ServiceFinder";
-import { getVendors } from "@/lib/data/vendors";
+import PartnerServices from "@/components/services/PartnerServices";
+import { getAustrianServiceVendors } from "@/lib/data/vendors";
 
-export const metadata = { title: "Pet services and care finder — PetSquare", description: "Find the right pet care service, prepare for a visit, and compare local providers." };
+export const metadata = { title: "Pet services | PetSquare" };
 
-export default async function ServicesPage() {
-  const vendors = await getVendors();
-  return <><Navbar /><main className="min-h-[70vh] bg-paper"><ServiceFinder vendors={vendors} /></main><Footer /></>;
+export default async function ServicesPage({ searchParams }: { searchParams: Promise<{ city?: string; q?: string }> }) {
+  const [vendors, params] = await Promise.all([getAustrianServiceVendors(), searchParams]);
+  return <><Navbar /><PartnerServices vendors={vendors} initialCity={typeof params.city === "string" ? params.city.slice(0, 80) : ""} initialQuery={typeof params.q === "string" ? params.q.slice(0, 160) : ""} /><Footer /></>;
 }

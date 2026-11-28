@@ -15,7 +15,7 @@ const navGroups = [
     items: [
       { href: "/admin/vendors", label: "Vendors", icon: Store },
       { href: "/admin/deals", label: "Deals", icon: Package },
-      { href: "/admin/scraper", label: "Scraper Monitor", icon: Bot },
+      { href: "/admin/scraper", label: "Partner feeds", icon: Bot },
     ],
   },
   {

@@ -2,133 +2,49 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { Search, MapPin } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Check, MapPin, Search } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
-
-const languages = ["🇬🇧 English", "🇩🇪 Deutsch", "🇫🇷 Français", "🇮🇹 Italiano", "🇪🇸 Español", "🇵🇱 Polski", "🇷🇴 Română", "🇨🇿 Čeština", "🇭🇺 Magyar", "🇵🇹 Português"];
 
 export default function Hero() {
   const { t, href } = useI18n();
-  const [query, setQuery] = useState("");
+  const router = useRouter();
+  const [city, setCity] = useState("");
+  const control = "min-h-11 rounded-xl bg-paper px-3 text-sm text-navy";
 
-  function handleSearch(e: React.FormEvent) {
-    e.preventDefault();
-    if (query.trim()) window.location.href = href(`/vendors?q=${encodeURIComponent(query.trim())}`);
-  }
-
-  return (
-    <section className="relative overflow-hidden bg-abyss pb-24 pt-14 lg:pt-20">
-      {/* ambient collage imagery */}
-      <div className="pointer-events-none absolute inset-0 opacity-[0.14]">
-        <Image src="https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=1600&q=60" alt="" fill className="object-cover" />
+  return <section id="top" className="mx-auto grid max-w-7xl items-center gap-8 px-5 pb-10 pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
+    <div className="min-w-0">
+      <span className="inline-flex items-center gap-2 rounded-full border border-paper-dim bg-surface px-3.5 py-1.5 text-sm font-semibold text-brand-blue"><MapPin aria-hidden="true" size={16} /> Austria first · Europe next</span>
+      <h1 className="my-5 text-[clamp(2.4rem,5.4vw,4.5rem)] hyphens-auto font-extrabold leading-[1.03] [overflow-wrap:anywhere] tracking-[-0.055em] text-navy">
+        {t("heroOne")}<br />{t("heroTwo")}<br /><em className="not-italic text-brand-orange">{t("heroThree")}</em>
+      </h1>
+      <p className="max-w-lg text-base leading-relaxed text-navy/75 sm:text-lg">Compare offers from pet shops and find vets, groomers and trainers near you.</p>
+      <form role="search" action={href("/pet-data")} onSubmit={event => {
+        event.preventDefault();
+        const q = String(new FormData(event.currentTarget).get("q") ?? "").trim();
+        const services = city || /\b(vet|vets|veterinarian|groomer|groomers|trainer|trainers|boarding|pet sitter|dog walker)\b/i.test(q);
+        const params = new URLSearchParams(q ? { q } : {});
+        if (city) params.set("city", city);
+        router.push(href(`${services ? "/services" : "/pet-data"}?${params}`));
+      }} className="mt-6 flex max-w-xl flex-wrap items-center gap-2 rounded-2xl border border-paper-dim bg-surface p-2 shadow-card">
+        <label className="flex min-w-0 flex-[1_1_12rem] items-center gap-2 px-2 text-navy/65">
+          <Search aria-hidden="true" className="shrink-0" size={19} />
+          <span className="sr-only">Search PetSquare</span>
+          <input name="q" type="search" maxLength={160} placeholder="Search dog food, vets, groomers…" className="min-w-0 flex-1 rounded-lg bg-transparent py-2.5 text-base text-navy" />
+        </label>
+        <select aria-label="Service city" className={control} value={city} onChange={event => setCity(event.target.value)}>
+          <option value="">All cities</option>{["Vienna", "Graz", "Linz", "Salzburg"].map(value => <option key={value}>{value}</option>)}
+        </select>
+        <button type="submit" className="min-h-11 rounded-xl bg-brand-orange-fill px-5 text-sm font-bold text-[var(--color-on-brand-orange)]">Search</button>
+      </form>
+      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-navy/75">
+        {["Compare prices", "You pay at the retailer", "Free to join"].map(label => <span key={label} className="inline-flex items-center gap-1.5"><Check aria-hidden="true" size={16} className="text-brand-blue" /> {label}</span>)}
       </div>
-
-      <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
-        <div className="flex flex-col justify-center">
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="font-display text-4xl leading-[1.08] text-white sm:text-5xl lg:text-6xl"
-          >
-            {t("heroOne")}
-            <br />
-            {t("heroTwo")}
-            <br />
-            <span className="text-sunshine">{t("heroThree")}</span>
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="mt-5 max-w-lg text-lg text-white/70"
-          >
-            {t("heroBody")}
-          </motion.p>
-
-          <motion.form
-            onSubmit={handleSearch}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="mt-8 flex items-center gap-2 rounded-2xl bg-surface p-2 shadow-xl"
-          >
-            <Search className="ml-3 h-5 w-5 shrink-0 text-navy/40" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("searchPlaceholder")}
-              className="w-full bg-transparent py-2.5 text-sm text-navy placeholder:text-navy/40 focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="shrink-0 rounded-xl bg-tangerine px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-tangerine-light"
-            >
-              {t("search")}
-            </button>
-          </motion.form>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="mt-6 flex flex-wrap gap-x-4 gap-y-2"
-          >
-            {languages.map((l) => (
-              <span key={l} className="text-xs text-white/50">{l}</span>
-            ))}
-          </motion.div>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a
-              href={href("/deals")}
-              className="rounded-full bg-tangerine px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-tangerine/20 transition-transform hover:-translate-y-0.5"
-            >
-              🔎 {t("exploreDeals")}
-            </a>
-            <a
-              href={href("/auth/sign-in?next=/vendors")}
-              className="flex items-center gap-1.5 rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-            >
-              <MapPin className="h-4 w-4" /> {t("findVendors")}
-            </a>
-          </div>
-          <p className="mt-3 text-xs text-white/40">{t("signInDirectory")}</p>
-        </div>
-
-        <div className="relative hidden lg:block">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92, rotate: -3 }}
-            animate={{ opacity: 1, scale: 1, rotate: -3 }}
-            transition={{ duration: 0.7 }}
-            className="absolute right-10 top-0 h-72 w-56 overflow-hidden rounded-[2rem] border-4 border-white/10 shadow-2xl"
-          >
-            <Image src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=600&q=80" alt={t("dog")} fill className="object-cover" />
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92, rotate: 4 }}
-            animate={{ opacity: 1, scale: 1, rotate: 4 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="absolute left-4 top-24 h-64 w-52 overflow-hidden rounded-[2rem] border-4 border-white/10 shadow-2xl"
-          >
-            <Image src="https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=600&q=80" alt={t("cat")} fill className="object-cover" />
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="tag-card absolute bottom-2 left-16 flex items-center gap-3 bg-surface px-4 py-3 shadow-xl"
-          >
-            <span className="rounded-full bg-coral px-2 py-1 font-data text-xs font-semibold text-white">-35%</span>
-            <div>
-              <p className="font-display text-sm text-navy">{t("dogFoodBerlin")}</p>
-              <p className="font-data text-xs text-navy/50">{t("verifiedAgo")}</p>
-            </div>
-          </motion.div>
-        </div>
+    </div>
+    <div className="home-hero-visual relative mx-auto grid w-full max-w-[31rem] place-items-center py-6">
+      <div className="home-hero-photo relative aspect-[4/5] w-[66%] overflow-hidden border-[5px] border-surface shadow-card-hover">
+        <Image src="/images/hero-dog.webp" alt="A friendly dog" fill sizes="(max-width: 540px) 66vw, 326px" preload className="object-cover" />
       </div>
-    </section>
-  );
+    </div>
+  </section>;
 }

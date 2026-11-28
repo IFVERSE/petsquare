@@ -1,43 +1,34 @@
-import 'server-only';
-import { createClient } from '@supabase/supabase-js';
-import { readCachedPetData } from '@/lib/apify/pet-data';
-import { deduplicateProducts, normalizeProduct, type Product, type ProductFeed } from './model';
-
-async function readVendorProducts(): Promise<{ items: Product[]; capped: boolean }> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) throw new Error('Product source unavailable');
-  const db = createClient(url, key, { auth: { persistSession: false } });
-  const { data, error } = await db.from('products')
-    .select('id,name,description,image_url,species,original_price,discount_price,currency,availability,deal_starts_at,deal_ends_at,source_url,last_checked,vendors!inner(name,status,lat,lng,cities(name),countries(code))')
-    .eq('status', 'active').eq('vendors.status', 'verified')
-    .order('last_checked', { ascending: false }).limit(501).abortSignal(AbortSignal.timeout(12000));
-  if (error) throw error;
-  const items = (data ?? []).slice(0, 500).flatMap(row => {
-    const vendor = Array.isArray(row.vendors) ? row.vendors[0] : row.vendors;
-    const city = Array.isArray(vendor?.cities) ? vendor.cities[0] : vendor?.cities;
-    const country = Array.isArray(vendor?.countries) ? vendor.countries[0] : vendor?.countries;
-    const item = normalizeProduct(row.id, { ...row, retailer: vendor?.name, country_code: country?.code, city: city?.name, lat: vendor?.lat, lng: vendor?.lng }, row.last_checked, 'vendor');
-    return item ? [item] : [];
-  });
-  return { items, capped: (data?.length ?? 0) > 500 };
-}
+import "server-only";
+import { createClient } from "@supabase/supabase-js";
+import { approvedFeeds } from "../../../scraper/lib/approved-feeds.js";
+import { normalizeProduct, type Product, type ProductFeed } from "./model";
 
 export async function readProductFeed(): Promise<ProductFeed> {
-  const results = await Promise.allSettled([readCachedPetData(100), readVendorProducts()]);
+  let configured: ReturnType<typeof approvedFeeds>;
+  try {
+    configured = approvedFeeds();
+  } catch {
+    return { items: [], sources: [{ name: "Awin", status: "unavailable" }], capped: false };
+  }
+  if (!configured.length) return { items: [], sources: [], capped: false };
+  const unavailable: ProductFeed = { items: [], sources: configured.map(feed => ({ name: feed.name, status: "unavailable" })), capped: false };
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return unavailable;
+  const db = createClient(url, key, { auth: { persistSession: false } });
+  const { data, error } = await db.from("affiliate_feeds").select("merchant_id, products, synced_at")
+    .in("merchant_id", configured.map(feed => feed.merchantId)).abortSignal(AbortSignal.timeout(12000));
+  if (error || !data) return unavailable;
   const items: Product[] = [];
-  const sources: ProductFeed['sources'] = [];
-  const [cache, vendors] = results;
-  if (cache.status === 'fulfilled') {
-    const normalized = cache.value.flatMap(row => {
-      const item = normalizeProduct(row.id, row.data, row.syncedAt, 'zooplus');
-      return item ? [item] : [];
+  const sources = configured.map((feed): ProductFeed["sources"][number] => {
+    const snapshot = data.find(row => row.merchant_id === feed.merchantId);
+    if (!snapshot) return { name: feed.name, status: "empty" };
+    const products = (snapshot.products as (Record<string, unknown> & { id: string })[]).flatMap(row => {
+      const product = normalizeProduct(`${feed.merchantId}:${row.id}`, row, snapshot.synced_at, "vendor");
+      return product && product.availability !== "out_of_stock" ? [product] : [];
     });
-    items.push(...normalized);
-    sources.push({ name: 'Zooplus', status: normalized.length ? 'ready' : 'empty' });
-  } else sources.push({ name: 'Zooplus', status: 'unavailable' });
-  if (vendors.status === 'fulfilled') {
-    items.push(...vendors.value.items);
-    sources.push({ name: 'PetSquare vendors', status: vendors.value.items.length ? 'ready' : 'empty' });
-  } else sources.push({ name: 'PetSquare vendors', status: 'unavailable' });
-  return { items: deduplicateProducts(items), sources, capped: (cache.status === 'fulfilled' && cache.value.length === 100) || (vendors.status === 'fulfilled' && vendors.value.capped) };
+    items.push(...products);
+    return { name: feed.name, status: products.length ? "ready" : "empty" };
+  });
+  return { items, sources, capped: false };
 }

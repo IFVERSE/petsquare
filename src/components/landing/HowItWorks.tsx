@@ -1,34 +1,22 @@
-"use client";
-
-import { motion } from "framer-motion";
+import { ExternalLink, Scale, Search } from "lucide-react";
 
 const steps = [
-  { n: "01", title: "Search", body: "Search for a product, service, breed or vendor." },
-  { n: "02", title: "Compare", body: "Compare prices, discounts, ratings, locations and available information." },
-  { n: "03", title: "Discover & Shop", body: "Visit the vendor, contact them or get directions." },
+  { icon: Search, title: "Search", body: "Find products for your pet or look up local care providers." },
+  { icon: Scale, title: "Compare", body: "Check offer prices and find a provider near you." },
+  { icon: ExternalLink, title: "Choose", body: "Shop with the retailer or contact the service provider directly." },
 ];
 
 export default function HowItWorks() {
   return (
-    <section className="mx-auto max-w-7xl px-5 py-16 lg:px-8">
-      <h2 className="font-display text-3xl text-navy">How PetSquare Works</h2>
-      <div className="relative mt-10 grid grid-cols-1 gap-8 sm:grid-cols-3">
-        <div className="absolute left-0 right-0 top-6 hidden h-px bg-paper-dim sm:block" />
-        {steps.map((s, i) => (
-          <motion.div
-            key={s.n}
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: i * 0.15 }}
-            className="relative"
-          >
-            <span className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-abyss font-data text-sm font-semibold text-white">
-              {s.n}
-            </span>
-            <h3 className="mt-4 font-display text-xl text-navy">{s.title}</h3>
-            <p className="mt-1 text-sm text-navy/60">{s.body}</p>
-          </motion.div>
+    <section id="how-it-works" className="mx-auto max-w-7xl scroll-mt-32 px-5 py-12 lg:px-8">
+      <h2 className="text-3xl font-extrabold tracking-tight text-navy sm:text-4xl">How PetSquare works</h2>
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        {steps.map(({ icon: Icon, title, body }) => (
+          <article key={title} className="rounded-[1.25rem] border border-paper-dim bg-surface p-6 shadow-card">
+            <span className="inline-flex rounded-xl bg-brand-tint p-3 text-brand-blue"><Icon aria-hidden="true" size={20} /></span>
+            <h3 className="mt-4 text-lg font-bold text-navy">{title}</h3>
+            <p className="mt-2 text-base text-navy/70">{body}</p>
+          </article>
         ))}
       </div>
     </section>

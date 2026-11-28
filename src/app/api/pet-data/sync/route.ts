@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { syncPetData } from "@/lib/apify/pet-data";
+import { syncApprovedFeeds } from "../../../../../scraper/lib/approved-feeds.js";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -17,9 +17,9 @@ function authorized(request: Request) {
 async function run(request: Request) {
   if (!authorized(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
-    return NextResponse.json(await syncPetData());
+    return NextResponse.json(await syncApprovedFeeds());
   } catch (error) {
-    console.error("Apify pet-data sync failed:", error);
+    console.error("Approved Awin feed sync failed:", error);
     return NextResponse.json({ error: error instanceof Error ? error.message : "Pet-data sync failed" }, { status: 500 });
   }
 }

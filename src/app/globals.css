@@ -1,59 +1,83 @@
 @import "tailwindcss";
 
 @theme {
-  /* Token names stay constant across themes — only the values (below and in
-     the [data-theme] overrides) change. This means every component that
-     already uses bg-navy/text-tangerine/etc. is automatically theme-aware
-     with zero per-component changes. Default values here = "Nord & Forest". */
-  --color-navy: #24352F;        /* primary ink/text (flips light in OLED) */
-  --color-navy-light: #3B564C;
-  --color-paper: #F2F5EF;       /* page background (flips near-black in OLED) */
-  --color-paper-dim: #E1E9DC;   /* borders, dividers, muted fills */
-  --color-tangerine: #3F6B52;   /* primary accent/CTA — forest green */
-  --color-tangerine-light: #4F8063;
-  --color-sunshine: #C9A227;    /* ratings, highlights — muted gold */
-  --color-sage: #5E8F72;        /* verified/trust accent — moss green */
-  --color-sage-light: #E3ECDF;
-  --color-coral: #B3543F;       /* urgency/discount/danger — earthy rust */
-  --color-ink: #24352F;
-  --color-surface: #FFFFFF;     /* card/panel backgrounds (flips dark-elevated in OLED) */
-  --color-abyss: #16221E;       /* always-dark surfaces: hero/footer/CTAs,
-                                    image scrims, solid dark buttons/badges.
-                                    Intentionally dark in BOTH themes. */
+  --color-navy: #10264b;
+  --color-navy-light: #405472;
+  --color-paper: #f5f7fb;
+  --color-paper-dim: #e0e7f1;
+  --color-tangerine: #1256c7;
+  --color-tangerine-light: #1049aa;
+  --color-brand-blue: #1256c7;
+  --color-on-brand-orange: #251409;
+  --color-brand-orange: #ac4800;
+  --color-brand-orange-hover: #ed7900;
+  --color-brand-orange-fill: #ff8a00;
+  --color-brand-tint: #eaf2ff;
+  --color-sunshine: #ad6600;
+  --color-sage: #177358;
+  --color-sage-light: #e9f8f2;
+  --color-coral: #bb3f33;
+  --color-ink: #17253e;
+  --color-surface: #fff;
+  --color-abyss: #10264b;
 
-  --font-display: "Fredoka", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --font-body: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
-
-  --shadow-card: 0 1px 2px rgba(22,38,74,0.04), 0 8px 24px -8px rgba(22,38,74,0.14);
-  --shadow-card-hover: 0 4px 8px rgba(22,38,74,0.06), 0 20px 40px -12px rgba(22,38,74,0.22);
+  --shadow-card: 0 8px 28px rgba(24, 52, 95, 0.08);
+  --shadow-card-hover: 0 24px 56px -12px rgba(24, 52, 95, 0.23);
 }
 
-/* ============================================================================
-   THEME MODES
-   Default (no data-theme attribute, or data-theme="nord-forest") is defined
-   above in @theme. Midnight OLED overrides the same custom properties here —
-   because every utility class compiles to `var(--color-x)`, this is enough
-   to re-theme the entire app with no per-component changes.
-   ========================================================================= */
-
 html[data-theme="midnight-oled"] {
-  --color-navy: #EDEFEC;         /* text flips to near-white on near-black */
-  --color-navy-light: #C7CDC9;
-  --color-paper: #050605;        /* true OLED near-black */
-  --color-paper-dim: #17201C;
-  --color-tangerine: #E7B93B;    /* midnight gold accent */
-  --color-tangerine-light: #F2CB63;
-  --color-sunshine: #F5D061;
-  --color-sage: #4FD69C;         /* bright mint so "verified" still reads as green */
-  --color-sage-light: #0E2B22;
-  --color-coral: #FF6B5E;        /* brighter for contrast against black */
-  --color-ink: #EDEFEC;
-  --color-surface: #0D1411;      /* dark elevated card surface, distinct from paper */
-  --color-abyss: #000000;        /* pure black statement sections */
+  --color-navy: #edf2ff;
+  --color-navy-light: #c6d3eb;
+  --color-paper: #080d18;
+  --color-paper-dim: #25324b;
+  --color-surface: #111b2d;
+  --color-tangerine: #2b61cd;
+  --color-tangerine-light: #2556bd;
+  --color-brand-blue: #a5cbff;
+  --color-on-brand-orange: #251409;
+  --color-brand-orange: #ff963e;
+  --color-brand-orange-fill: #ff963e;
+  --color-brand-orange-hover: #ffb46f;
+  --color-brand-tint: #182947;
+  --color-sunshine: #ffc664;
+  --color-sage: #6fdab4;
+  --color-sage-light: #112c2c;
+  --color-coral: #ff8577;
+  --color-ink: #edf2ff;
+  --color-abyss: #090f20;
+  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.28);
+  --shadow-card-hover: 0 24px 56px -12px rgba(0, 0, 0, 0.55);
+}
 
-  --shadow-card: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px -8px rgba(0,0,0,0.6);
-  --shadow-card-hover: 0 4px 8px rgba(0,0,0,0.5), 0 20px 40px -12px rgba(0,0,0,0.7);
+.home-hero-visual::before {
+  position: absolute;
+  inset: 3% 6%;
+  border-radius: 45% 38% 42% 35%;
+  background:
+    radial-gradient(ellipse at 23% 27%, #8db7ff80, transparent 62%),
+    radial-gradient(ellipse at 78% 75%, #ffb46f80, transparent 64%);
+  content: "";
+}
+
+.home-hero-photo {
+  border-radius: 999px 999px 2rem 2rem;
+  background: #f4b9bd;
+}
+
+.home-path-products {
+  background: linear-gradient(135deg, #103672, #1256c7);
+}
+
+.home-path-services {
+  background: linear-gradient(135deg, #8c3900, #a94a00);
+}
+
+:where(a, button, input, select, summary):focus-visible {
+  outline: 3px solid var(--color-brand-blue);
+  outline-offset: 3px;
 }
 
 html {

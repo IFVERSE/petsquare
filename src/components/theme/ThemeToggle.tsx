@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Moon, Leaf, Check } from "lucide-react";
+import { Moon, Sun, Check } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 
 const options = [
-  { id: "nord-forest" as const, label: "Nord & Forest", icon: Leaf, hint: "Default — light & earthy" },
-  { id: "midnight-oled" as const, label: "Midnight OLED", icon: Moon, hint: "True blacks, low glare" },
+  { id: "nord-forest" as const, label: "Daylight", icon: Sun, hint: "Default — navy and orange" },
+  { id: "midnight-oled" as const, label: "Midnight", icon: Moon, hint: "Deep navy, low glare" },
 ];
 
 export default function ThemeToggle({ compact = false }: { compact?: boolean }) {

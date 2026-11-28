@@ -10,7 +10,7 @@ const categories = [
   { value: "grooming", label: "Grooming" },
   { value: "boarding", label: "Care & Boarding" },
   { value: "training", label: "Training" },
-  { value: "memorial", label: "Memorial Services" },
+  { value: "walking", label: "Dog walking" },
 ];
 
 export default function VendorOnboarding() {
@@ -38,6 +38,7 @@ export default function VendorOnboarding() {
       </select>
       <input name="phone" placeholder="Phone" className="rounded-xl border border-paper-dim px-3 py-2.5 text-sm" />
       <input name="website" placeholder="Website (https://...)" className="rounded-xl border border-paper-dim px-3 py-2.5 text-sm sm:col-span-2" />
+      <input name="city" aria-label="Austrian city" required maxLength={80} placeholder="City in Austria" className="rounded-xl border border-paper-dim px-3 py-2.5 text-sm sm:col-span-2" />
       <input name="address" placeholder="Full address" className="rounded-xl border border-paper-dim px-3 py-2.5 text-sm sm:col-span-2" />
 
       <fieldset className="sm:col-span-2">

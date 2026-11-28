@@ -13,6 +13,7 @@ export async function setVendorStatus(vendorId: string, status: "verified" | "re
   if (error) return { error: error.message };
 
   await logAudit(`vendor.${status}`, "vendor", vendorId);
+  revalidatePath("/services");
   revalidatePath("/admin/vendors");
   revalidatePath("/admin");
   return { success: true };
@@ -33,6 +34,7 @@ export async function updateVendorDetails(vendorId: string, formData: FormData) 
   if (error) return { error: error.message };
 
   await logAudit("vendor.edit", "vendor", vendorId, updates);
+  revalidatePath("/services");
   revalidatePath("/admin/vendors");
   return { success: true };
 }
@@ -43,6 +45,7 @@ export async function deleteVendor(vendorId: string) {
   if (error) return { error: error.message };
 
   await logAudit("vendor.delete", "vendor", vendorId);
+  revalidatePath("/services");
   revalidatePath("/admin/vendors");
   revalidatePath("/admin");
   return { success: true };
