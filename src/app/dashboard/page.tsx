@@ -32,7 +32,7 @@ export default async function DashboardOverview() {
       {feed.items.length ? <><ProductCards items={feed.items.slice(0, 4)} /><div className="mt-3"><AffiliateDisclosure /></div></> : <p className="text-sm text-navy/70">Approved partner offers will appear here when available.</p>}
     </section>
     <section className="mt-8">
-      <h2 className="mb-3 text-xl font-bold text-navy">Trusted around Austria</h2>
+      <h2 className="mb-3 text-xl font-bold text-navy">Pet care around Austria</h2>
       {services.length ? <ServiceCards vendors={services.slice(0, 3)} /> : <p className="text-sm text-navy/70">Local providers will appear here after review.</p>}
     </section>
   </>;

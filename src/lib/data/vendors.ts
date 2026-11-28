@@ -1,3 +1,4 @@
+import { independentServices, type ServiceListing } from "./independent-services";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { vendors as mockVendors, Vendor } from "@/lib/mock-data";
@@ -160,8 +161,11 @@ async function readAustrianServiceVendors(slug?: string): Promise<Vendor[]> {
 }
 
 
-export async function getAustrianServiceVendors() {
-  return readAustrianServiceVendors();
+export async function getAustrianServiceVendors(): Promise<ServiceListing[]> {
+  const reviewed = await readAustrianServiceVendors();
+  const identity = (name: string) => name.trim().toLowerCase();
+  const reviewedNames = new Set(reviewed.map(vendor => identity(vendor.name)));
+  return [...reviewed, ...independentServices.filter(vendor => !reviewedNames.has(identity(vendor.name)))];
 }
 
 export async function getAustrianServiceVendor(slug: string) {

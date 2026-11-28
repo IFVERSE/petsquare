@@ -30,9 +30,10 @@ export default async function Home() {
         {feed.items.length > 0 && <div className="mt-4"><AffiliateDisclosure /></div>}
       </section>
       <section className="mx-auto max-w-7xl px-5 py-8 lg:px-8">
-        <h2 className="text-3xl font-extrabold tracking-tight text-navy">Trusted around Austria</h2>
+        <h2 className="text-3xl font-extrabold tracking-tight text-navy">Pet care around Austria</h2>
         <p className="mb-5 mt-2 text-navy/70">{services.length ? "Explore local pet care providers." : "Local providers will appear here after review."}</p>
         <ServiceCards vendors={services.slice(0, 3)} />
+        <Link href="/services" className="mt-5 inline-block text-sm font-semibold text-brand-blue">Explore all services</Link>
       </section>
       <section id="club" className="mx-auto max-w-7xl scroll-mt-32 px-5 py-8 lg:px-8">
         <div className="home-path-products rounded-3xl p-8 text-white sm:p-12">
