@@ -51,3 +51,15 @@ test('shared searches validate filters and cannot sort mixed currencies by price
   assert.equal(parsed.pet, 'all'); assert.equal(parsed.sort, 'recent'); assert.equal(parsed.budget, ''); assert.equal(parsed.stock, true);
   assert.equal(parseFilters({ currency: 'GBP', budget: '20', sort: 'price-low' }).sort, 'price-low');
 });
+
+test("demo products discard retailer destinations and keep their own identities", () => {
+  const sample = { name: "Illustrative food", price: 9.99, currency: "EUR", category: "gear",
+    url: "https://example.com/tracker", image_url: "/images/studio/product-food.webp" };
+  const first = normalizeProduct("one", sample, "", "demo", now)!;
+  const second = normalizeProduct("two", sample, "", "demo", now)!;
+  assert.equal(first.url, "");
+  assert.equal(first.source, "demo");
+  assert.equal(first.category, "gear");
+  assert.equal(first.image, "/images/studio/product-food.webp");
+  assert.equal(deduplicateProducts([first, second]).length, 2);
+});

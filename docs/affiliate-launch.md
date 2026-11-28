@@ -12,3 +12,14 @@ The shop and deals use approved Austrian affiliate product feeds. Awin handles o
 Start with zooplus Austria after approval. Treat the other retailers in the strategy as prospects until each advertiser approves PetSquare and grants feed and display rights. Use Awin reporting for attributed orders and commissions. Keep referred order value separate from earned commission. PetSquare Club rewards, direct checkout, subscriptions and paid service events are later phases.
 
 [Awin Create-a-Feed instructions](https://success.awin.com/articles/en_US/Knowledge/How-can-I-access-a-Product-Feed)
+
+## Storefront demo and service enquiries
+
+- Apply `202611280002_demo_inventory.sql` and `202611280003_enquiry_status.sql` after the original affiliate feed migration. The demo table holds its own data and does not have an affiliate URL column. The existing approved affiliate feeds remain the source for commercial offers.
+- With working server credentials in `.env.local`, run `node scripts/seed-demo-products.mjs` from the project directory. The command inserts the bundled examples and preserves existing edits and visibility on reruns. Before the table exists, a bundled copy powers the public demo. After migration, the database controls demo visibility, so run the seed before sharing the deployment.
+- Hide or show individual database-backed demo products under **Admin → Deals → Demo inventory**. Approved products take precedence in the main shop. Demo listings never have a checkout link.
+- Favourites and the shopping list are saved on the current browser. The shopping list links to participating retailers only for current affiliate items.
+- Independent service profiles link to their official websites. In-app enquiries are available for reviewed, onboarded providers. Customers can track submissions under **My enquiries** and providers can update status in the **Business portal**. A confirmed request and a completed service are distinct statuses.
+- The new pages use the existing Vercel environment variables. No Higgsfield credentials are required at runtime. The original blue-and-orange artwork was generated with Higgsfield and exported as local WebP assets under `public/images/studio`.
+
+For deployment, apply and seed the database updates before publishing the new application build. Run `npm run build` to verify the release locally.

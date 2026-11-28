@@ -179,3 +179,7 @@ h1, h2, h3, h4, .font-display {
 @keyframes vendor-photo-drift { from { transform: scale(1); } to { transform: scale(1.08) translateY(-1%); } }
 .vendor-photo-drift { animation: vendor-photo-drift 12s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .vendor-photo-drift { animation: none; } }
+
+.studio-float { animation: studio-float 5s ease-in-out infinite; }
+@keyframes studio-float { 50% { transform: translateY(-9px); } }
+@media (prefers-reduced-motion: reduce) { .studio-float { animation: none; } }

@@ -18,7 +18,7 @@ export default async function BusinessPage() {
     supabase.from("vendor_events").select("id", { count: "exact", head: true }).eq("vendor_id", vendor.id).eq("event_type", "profile_view"),
     supabase.from("vendor_events").select("id", { count: "exact", head: true }).eq("vendor_id", vendor.id).eq("event_type", "contact_click"),
     supabase.from("vendor_messages").select("id", { count: "exact", head: true }).eq("vendor_id", vendor.id),
-    supabase.from("vendor_messages").select("id, message, created_at, read_at, reply_email").eq("vendor_id", vendor.id).order("created_at", { ascending: false }).limit(25),
+    supabase.from("vendor_messages").select("id, message, created_at, read_at, reply_email, enquiry_status, preferred_date, requested_service").eq("vendor_id", vendor.id).order("created_at", { ascending: false }).limit(25),
   ]);
   const listingStatus = { pending: "In review", verified: "Published", rejected: "Rejected", suspended: "Suspended" }[vendor.status as string] ?? vendor.status;
 

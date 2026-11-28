@@ -1,5 +1,6 @@
 "use server";
 
+import { enquiryTransitions } from "@/lib/data/enquiries";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
@@ -111,5 +112,16 @@ export async function markMessageRead(messageId: string) {
     .eq("id", messageId);
   if (error) return { error: error.message };
   revalidatePath("/dashboard/business");
+  return { success: true };
+}
+
+export async function updateEnquiryStatus(messageId: string, current: string, status: string) {
+  if (!enquiryTransitions[current]?.includes(status)) return { error: "Choose a valid next status." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("vendor_messages").update({ enquiry_status: status })
+    .eq("id", messageId).eq("enquiry_status", current).select("id").maybeSingle();
+  if (error || !data) return { error: "Could not update this enquiry. Refresh and try again." };
+  revalidatePath("/dashboard/business");
+  revalidatePath("/dashboard/enquiries");
   return { success: true };
 }

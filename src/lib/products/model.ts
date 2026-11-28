@@ -6,11 +6,11 @@ export type Product = {
   country: string; city: string; availability: 'in_stock' | 'out_of_stock' | 'unknown';
   checkedAt: string | null; endsAt: string | null; pack: string;
   unitPrice: number | null; unit: string; lat: number | null; lng: number | null;
-  source: 'vendor' | 'zooplus'; snapshot?: boolean;
+  source: 'vendor' | 'zooplus' | 'demo'; snapshot?: boolean;
 };
 export type ProductFeed = { items: Product[]; sources: { name: string; status: 'ready' | 'empty' | 'unavailable' }[]; capped: boolean };
 export const petLabels: Record<string, string> = { dog: 'Dogs', cat: 'Cats', bird: 'Birds', fish: 'Fish', exotic: 'Small pets' };
-export const categoryLabels: Record<string, string> = { food: 'Food & treats', care: 'Care & grooming', play: 'Toys & enrichment', home: 'Beds & habitats', travel: 'Walking & travel', other: 'Other essentials' };
+export const categoryLabels: Record<string, string> = { food: 'Food & treats', care: 'Care & grooming', play: 'Toys & enrichment', home: 'Beds & habitats', travel: 'Pet travel', gear: 'Gear & accessories', wellness: 'Health & wellness', other: 'Other essentials' };
 
 export function safeUrl(value: unknown): string {
   if (typeof value !== 'string') return '';
@@ -50,8 +50,9 @@ export function unitCost(pack: string, price: number | null): { unitPrice: numbe
 }
 export function normalizeProduct(id: string, data: Record<string, unknown>, checkedAt: string, source: Product['source'], now = Date.now()): Product | null {
   const name = text(first(data, ['name', 'title', 'productName', 'product_name']));
-  const url = safeUrl(first(data, ['url', 'productUrl', 'product_url', 'source_url']));
-  if (!name || !url) return null;
+  const demo = source === 'demo';
+  const url = demo ? '' : safeUrl(first(data, ['url', 'productUrl', 'product_url', 'source_url']));
+  if (!name || (!demo && !url)) return null;
   const endsAt = timestamp(first(data, ['deal_ends_at', 'endsAt']));
   const startsAt = timestamp(data.deal_starts_at);
   if ((endsAt && Date.parse(endsAt) <= now) || (startsAt && Date.parse(startsAt) > now)) return null;
@@ -65,27 +66,29 @@ export function normalizeProduct(id: string, data: Record<string, unknown>, chec
   const originalPrice = regular !== null && price !== null && regular > price ? regular : null;
   const words = `${name} ${description} ${text(data.category)}`.toLowerCase();
   const species = Array.isArray(data.species) ? data.species.filter((pet): pet is string => typeof pet === 'string' && Object.hasOwn(petLabels, pet)) : Object.entries({ dog: /\bdog|puppy|hunde|chien/, cat: /\bcat|kitten|katzen|chat\b/, bird: /bird|vogel|oiseau/, fish: /fish|aquarium/, exotic: /rabbit|hamster|guinea pig|kaninchen|reptile/ }).filter(([, pattern]) => (pattern as RegExp).test(words)).map(([pet]) => pet);
-  const category = /food|treat|futter|croquette|kibble|snack/.test(words) ? 'food' : /shampoo|groom|brush|litter|hygien/.test(words) ? 'care' : /toy|ball|spielzeug|enrichment/.test(words) ? 'play' : /bed|cage|habitat|aquarium|cushion/.test(words) ? 'home' : /lead|leash|collar|harness|carrier/.test(words) ? 'travel' : 'other';
+  const category = demo && typeof data.category === 'string' && Object.hasOwn(categoryLabels, data.category) ? data.category : /food|treat|futter|croquette|kibble|snack/.test(words) ? 'food' : /shampoo|groom|brush|litter|hygien/.test(words) ? 'care' : /toy|ball|spielzeug|enrichment/.test(words) ? 'play' : /bed|cage|habitat|aquarium|cushion/.test(words) ? 'home' : /lead|leash|collar|harness|carrier/.test(words) ? 'travel' : 'other';
   const rawImage = first(data, ['image_url', 'imageUrl', 'main_image', 'image', 'images']);
   const img = Array.isArray(rawImage) ? rawImage[0] : rawImage;
-  const image = safeUrl(img && typeof img === 'object' ? (img as Record<string, unknown>).url : img);
+  const image = demo ? (typeof img === 'string' && /^\/images\/studio\/product-[a-z]+\.webp$/.test(img) ? img : '') : safeUrl(img && typeof img === 'object' ? (img as Record<string, unknown>).url : img);
   const explicitCountry = text(first(data, ['countryCode', 'country_code', 'country'])).toUpperCase();
-  const tld = new URL(url).hostname.split('.').at(-1)?.toUpperCase() || '';
+  const host = url ? new URL(url).hostname : '';
+  const tld = host.split('.').at(-1)?.toUpperCase() || '';
   const knownTlds = new Set(['DE','FR','ES','IT','PL','NL','BE','AT','IE','PT','SE','DK','FI','NO','CZ','HU','RO','SK','CH','GR']);
-  const country = /^[A-Z]{2}$/.test(explicitCountry) ? explicitCountry : new URL(url).hostname.endsWith('.co.uk') ? 'GB' : knownTlds.has(tld) ? tld : '';
+  const country = /^[A-Z]{2}$/.test(explicitCountry) ? explicitCountry : host.endsWith('.co.uk') ? 'GB' : knownTlds.has(tld) ? tld : '';
   const rawStock = first(data, ['availability', 'inStock', 'in_stock', 'stockStatus']);
   const stock = String(rawStock ?? '').toLowerCase().replace(/[\s_-]/g, '');
   const availability = rawStock === false || /outofstock|soldout/.test(stock) ? 'out_of_stock' : rawStock === true || /instock|limitedavailability/.test(stock) ? 'in_stock' : 'unknown';
   const pack = text(first(data, ['pack', 'packSize', 'package_size', 'size', 'weight']));
   const lat = typeof data.lat === 'number' && Math.abs(data.lat) <= 90 ? data.lat : null;
   const lng = typeof data.lng === 'number' && Math.abs(data.lng) <= 180 ? data.lng : null;
-  return { id: `${source}:${id}`, name, description, brand: text(data.brand), retailer: text(data.retailer) || (source === 'zooplus' ? 'Zooplus' : new URL(url).hostname.replace(/^www\./, '')), url, image, price, originalPrice, currency,
+  return { id: `${source}:${id}`, name, description, brand: text(data.brand), retailer: demo ? 'Illustrative merchant' : text(data.retailer) || (source === 'zooplus' ? 'Zooplus' : host.replace(/^www\./, '')), url, image, price, originalPrice, currency,
     discount: originalPrice && price !== null ? Math.round((originalPrice - price) / originalPrice * 100) : null,
     species, category, country, city: text(data.city), availability, checkedAt: timestamp(checkedAt), endsAt, pack, ...unitCost(pack, price), lat, lng, source };
 }
 export function deduplicateProducts(items: Product[]): Product[] {
   const unique = new Map<string, Product>();
   for (const item of items) {
+    if (item.source === 'demo') { unique.set(item.id, item); continue; }
     const url = new URL(item.url); url.hash = '';
     for (const key of [...url.searchParams.keys()]) if (key.startsWith('utm_')) url.searchParams.delete(key);
     const key = `${url.href}|${item.pack}`;

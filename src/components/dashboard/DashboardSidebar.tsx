@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LayoutDashboard, PawPrint, Heart, Store, ShoppingBag, MapPin, Tag, Star, House } from "lucide-react";
+import { LayoutDashboard, PawPrint, Heart, Store, ShoppingBag, MapPin, Tag, Star, House, MessageSquare } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 
 const nav = [
@@ -11,6 +11,7 @@ const nav = [
   { href: "/deals", label: "Deals & offers", icon: Tag },
   { href: "/dashboard/pets", label: "My pets", icon: PawPrint },
   { href: "/pet-data?view=saved", label: "Saved items", icon: Heart },
+  { href: "/dashboard/enquiries", label: "My enquiries", icon: MessageSquare },
 ];
 
 const mobileNav = [nav[1], nav[3], nav[4], nav[2], nav[6]];

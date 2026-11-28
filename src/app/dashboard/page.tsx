@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { readProductFeed } from "@/lib/products/feed";
+import { readStorefront } from "@/lib/products/storefront";
 import { getAustrianServiceVendors } from "@/lib/data/vendors";
 import { AffiliateDisclosure, ProductCards } from "@/components/pet-data/PartnerProductCards";
 import { ServiceCards } from "@/components/services/PartnerServices";
@@ -10,7 +10,7 @@ export default async function DashboardOverview() {
   const { data: { user } } = await supabase.auth.getUser();
   const [{ data: profile }, feed, services] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user!.id).maybeSingle(),
-    readProductFeed(),
+    readStorefront(),
     getAustrianServiceVendors(),
   ]);
   const firstName = profile?.full_name?.trim().split(/\s+/)[0];
@@ -25,11 +25,11 @@ export default async function DashboardOverview() {
       <Link href="/pet-data" className="mt-5 inline-block rounded-xl bg-tangerine px-4 py-2 text-sm font-semibold text-white">Find your pet’s favourites ↗</Link>
     </section>
     <div className="mt-6 grid gap-3 sm:grid-cols-3">{[
-      ["Deals & offers", "/deals"], ["Saved items", "/pet-data?view=saved"], ["Business portal", "/dashboard/business"],
+      ["Deals & offers", "/deals"], ["Saved items", "/pet-data?view=saved"], ["Business portal", "/dashboard/business"], ["My enquiries", "/dashboard/enquiries"],
     ].map(([label, href]) => <Link key={href} href={href} className="rounded-2xl border border-paper-dim bg-surface p-4 font-semibold text-navy">{label} →</Link>)}</div>
     <section className="mt-8">
       <h2 className="mb-3 text-xl font-bold text-navy">Popular picks for your pet</h2>
-      {feed.items.length ? <><ProductCards items={feed.items.slice(0, 4)} /><div className="mt-3"><AffiliateDisclosure /></div></> : <p className="text-sm text-navy/70">Approved partner offers will appear here when available.</p>}
+      {feed.items.length ? <><ProductCards items={feed.items.slice(0, 4)} />{feed.items[0]?.source !== "demo" && <div className="mt-3"><AffiliateDisclosure /></div>}</> : <p className="text-sm text-navy/70">Approved partner offers will appear here when available.</p>}
     </section>
     <section className="mt-8">
       <h2 className="mb-3 text-xl font-bold text-navy">Pet care around Austria</h2>

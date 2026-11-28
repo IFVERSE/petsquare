@@ -20,6 +20,7 @@ export function ServiceCards({ vendors }: { vendors: ServiceListing[] }) {
         <p className="mt-1 text-sm text-navy/70">{[categories[vendor.category] ?? vendor.category, vendor.city].filter(Boolean).join(" · ")}</p>
         {vendor.independent ? <>
           <p className="mt-2 text-xs font-medium text-navy/70">Independent listing</p>
+          <Link href={href(`/vendors/${vendor.slug}`)} className="mr-3 mt-3 inline-block text-sm font-semibold text-brand-blue">View details</Link>
           <a href={vendor.website} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 rounded-xl border border-paper-dim px-3 py-2 text-sm font-semibold text-navy">Visit provider website <ArrowUpRight aria-hidden="true" size={14} /></a>
         </> : <Link href={href(`/vendors/${vendor.slug}`)} className="mt-3 inline-flex items-center gap-1 rounded-xl border border-paper-dim px-3 py-2 text-sm font-semibold text-navy">View details / Contact <ArrowUpRight aria-hidden="true" size={14} /></Link>}
       </div>
@@ -27,14 +28,14 @@ export function ServiceCards({ vendors }: { vendors: ServiceListing[] }) {
   ))}</div>;
 }
 
-export default function PartnerServices({ vendors, initialCity = "", initialQuery = "" }: { vendors: ServiceListing[]; initialCity?: string; initialQuery?: string }) {
+export default function PartnerServices({ vendors, initialCity = "", initialQuery = "", initialCategory = "" }: { vendors: ServiceListing[]; initialCity?: string; initialQuery?: string; initialCategory?: string }) {
   const { href } = useI18n();
   const [query, setQuery] = useState(initialQuery);
   const [city, setCity] = useState(initialCity);
-  const [type, setType] = useState("");
+  const [type, setType] = useState(initialCategory);
   const cities = new Map([...vendors.map(vendor => vendor.city), city].filter(Boolean).map(value => [cityKey(value), value]));
   const matches = vendors.filter(vendor => (!city || cityKey(vendor.city) === cityKey(city)) && (!type || vendor.category === type) &&
-    `${vendor.name} ${vendor.city} ${categories[vendor.category] ?? vendor.category}`.toLowerCase().includes(query.trim().toLowerCase()));
+    `${vendor.name} ${vendor.city} ${vendor.address ?? ""} ${categories[vendor.category] ?? vendor.category}`.toLowerCase().includes(query.trim().toLowerCase()));
   const control = "min-h-11 rounded-xl border border-paper-dim bg-surface px-3 text-sm text-navy";
 
   return <main className="mx-auto min-h-[70vh] max-w-7xl px-5 py-8 lg:px-8">
@@ -47,7 +48,7 @@ export default function PartnerServices({ vendors, initialCity = "", initialQuer
       <p className="mt-2">Explore local providers and contact them directly to ask about availability. Independent listings use publicly available business details.</p>
     </div>
     <div className="mb-5 flex flex-wrap items-center gap-3">
-      <input aria-label="Search services" type="search" placeholder="Search city, provider or service…" value={query} onChange={event => setQuery(event.target.value)} className={`${control} min-w-40 flex-1`} />
+      <input aria-label="Search services" type="search" placeholder="Search city, postal code or provider…" value={query} onChange={event => setQuery(event.target.value)} className={`${control} min-w-40 flex-1`} />
       <select aria-label="Service type" className={control} value={type} onChange={event => setType(event.target.value)}><option value="">All services</option>{Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
       <select aria-label="City" className={control} value={city} onChange={event => setCity(event.target.value)}><option value="">All cities</option>{[...cities.values()].sort().map(value => <option key={value}>{value}</option>)}</select>
       <span role="status" className="text-sm text-navy/70">{matches.length} {matches.length === 1 ? "provider" : "providers"}</span>

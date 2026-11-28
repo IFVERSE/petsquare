@@ -27,3 +27,14 @@ export async function deleteProductAdmin(productId: string) {
   revalidatePath("/admin/deals");
   return { success: true };
 }
+
+export async function changeDemoVisibility(form: FormData) {
+  const id = String(form.get("id") ?? "");
+  const status = String(form.get("status") ?? "");
+  if (!/^[a-z0-9-]+$/.test(id) || !["demo", "hidden"].includes(status)) return;
+  const db = await createClient();
+  const { error } = await db.from("demo_products").update({ status }).eq("id", id);
+  if (error) throw new Error("Demo inventory could not be updated.");
+  await logAudit(`demo_product.${status}`, "demo_product", id);
+  revalidatePath("/admin/deals");
+}
