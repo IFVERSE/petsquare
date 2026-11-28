@@ -30,6 +30,7 @@ export default function useProductShortlist(list: 'favorites' | 'shopping' = 'fa
     try {
       localStorage.setItem(storageKey, JSON.stringify(exists ? saved.filter(item => item.id !== product.id) : [...saved, product]));
       window.dispatchEvent(new Event('product-shortlist')); setError('');
+      return exists ? 'removed' : 'added';
     } catch { setError('This browser could not save your shortlist. Please allow local storage and try again.'); }
   }
   return { saved, toggle, storageError };

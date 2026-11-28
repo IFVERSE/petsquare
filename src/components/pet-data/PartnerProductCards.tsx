@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useI18n } from "@/i18n/I18nProvider";
+import ProductPreview from "./ProductPreview";
 import useProductShortlist from "./useProductShortlist";
 import { ArrowUpRight, Heart, ShoppingBag } from "lucide-react";
 import type { Product } from "@/lib/products/model";
@@ -14,19 +15,24 @@ export function AffiliateDisclosure() {
 export function ProductCards({ items, savedIds, onSave, compareIds, onCompare, list }: {
   items: Product[];
   savedIds?: Set<string>;
-  onSave?: (product: Product) => void;
+  onSave?: ReturnType<typeof useProductShortlist>["toggle"];
   compareIds?: string[];
   onCompare?: (product: Product) => void;
   list?: "favorites" | "shopping";
 }) {
   const { href, locale } = useI18n();
   const favorites = useProductShortlist();
-  return <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{items.map(item => {
+  const [preview, setPreview] = useState<Product | null>(null);
+  const [notice, setNotice] = useState("");
+  return <>
+  <p role="status" className="sr-only">{notice}</p>
+  {favorites.storageError && <p role="alert" className="mb-3 text-sm">{favorites.storageError}</p>}
+  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{items.map(item => {
     const isSaved = savedIds?.has(item.id) ?? favorites.saved.some(saved => saved.id === item.id);
     const selected = compareIds?.includes(item.id) ?? false;
     const saveLabel = list === "shopping" ? "Remove from shopping list" : isSaved ? "Remove from favourites" : "Save";
     return (
-    <article key={item.id} className="overflow-hidden rounded-2xl border border-paper-dim bg-surface shadow-card">
+    <article key={item.id} className="interactive-card overflow-hidden rounded-2xl border border-paper-dim bg-surface shadow-card">
       <div className="relative grid aspect-[1.65] place-items-center overflow-hidden bg-brand-tint">
         {item.image ? (
           // Partner feeds can supply images from multiple retailer CDNs.
@@ -35,7 +41,10 @@ export function ProductCards({ items, savedIds, onSave, compareIds, onCompare, l
         ) : <ShoppingBag aria-hidden="true" className="size-12 text-brand-blue" />}
         {item.source === "demo" && <span className="absolute left-3 top-3 rounded-lg bg-abyss px-2 py-1 text-xs font-bold text-white">DEMO</span>}
         {item.source !== "demo" && !!item.discount && <span className="absolute left-3 top-3 rounded-lg bg-surface px-2 py-1 text-xs font-bold text-brand-blue">{item.discount}% off</span>}
-        <button type="button" aria-label={`${saveLabel} ${item.name}`} aria-pressed={isSaved} onClick={() => (onSave ?? favorites.toggle)(item)} className="absolute right-3 top-3 grid size-10 place-items-center rounded-full bg-surface text-brand-blue"><Heart className={`size-5 ${isSaved ? "fill-current" : ""}`} /></button>
+        <button type="button" aria-label={`${saveLabel} ${item.name}`} aria-pressed={isSaved} onClick={() => {
+          const result = (onSave ?? favorites.toggle)(item);
+          if (result) setNotice(`${item.name} ${result === "added" ? "saved to" : "removed from"} ${list === "shopping" ? "your shopping list" : "your favourites"}.`);
+        }} className="absolute right-3 top-3 grid size-10 place-items-center rounded-full bg-surface text-brand-blue"><Heart className={`size-5 ${isSaved ? "fill-current" : ""}`} /></button>
       </div>
       <div className="p-4">
         <h3 className="font-bold text-navy"><Link href={href(`/pet-data/${encodeURIComponent(item.id)}`)} className="hover:underline">{item.name}</Link></h3>
@@ -45,10 +54,15 @@ export function ProductCards({ items, savedIds, onSave, compareIds, onCompare, l
           <div className="font-bold text-navy">{formatPrice(item.price, item.currency, locale)} {item.originalPrice !== null && <del className="text-xs font-normal text-navy/60">{formatPrice(item.originalPrice, item.currency, locale)}</del>}</div>
           {item.source === "demo" ? <Link href={href(`/pet-data/${encodeURIComponent(item.id)}`)} className="rounded-xl bg-tangerine px-3 py-2 text-sm font-semibold text-white">View demo</Link> : <a href={item.url} target="_blank" rel="sponsored noopener noreferrer" className="inline-flex items-center gap-1 rounded-xl bg-brand-blue px-3 py-2 text-sm font-semibold text-white">View offer <ArrowUpRight aria-hidden="true" size={14} /></a>}
         </div>
-        {onCompare && <button type="button" aria-pressed={selected} disabled={!selected && (compareIds?.length ?? 0) >= 3} onClick={() => onCompare(item)} className="mt-3 text-sm font-semibold text-brand-blue disabled:opacity-50">{selected ? "Remove from comparison" : "Compare"}</button>}
+        <div className="mt-2 flex flex-wrap gap-x-4">
+        <button type="button" aria-label={`Quick view ${item.name}`} onClick={() => setPreview(item)} className="min-h-11 text-sm font-semibold text-brand-blue">Quick view</button>
+        {onCompare && <button type="button" aria-pressed={selected} disabled={!selected && (compareIds?.length ?? 0) >= 3} onClick={() => onCompare(item)} className="min-h-11 text-sm font-semibold text-brand-blue disabled:opacity-50">{selected ? "Remove from comparison" : "Compare"}</button>}
+        </div>
       </div>
     </article>
-  ); })}</div>;
+  ); })}</div>
+  {preview && <ProductPreview product={preview} onClose={() => setPreview(null)} />}
+  </>;
 }
 
 function formatPrice(value: number | null, currency: string, locale: string) {
@@ -58,7 +72,7 @@ function formatPrice(value: number | null, currency: string, locale: string) {
 export function ProductResults({ items, savedIds, onSave, compareIds, onCompare, list }: {
   items: Product[];
   savedIds?: Set<string>;
-  onSave?: (product: Product) => void;
+  onSave?: ReturnType<typeof useProductShortlist>["toggle"];
   compareIds?: string[];
   onCompare?: (product: Product) => void;
   list?: "favorites" | "shopping";

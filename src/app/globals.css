@@ -183,3 +183,16 @@ h1, h2, h3, h4, .font-display {
 .studio-float { animation: studio-float 5s ease-in-out infinite; }
 @keyframes studio-float { 50% { transform: translateY(-9px); } }
 @media (prefers-reduced-motion: reduce) { .studio-float { animation: none; } }
+
+.product-preview[open], .interactive-tray { animation: interactive-appear 180ms ease-out; }
+@keyframes interactive-appear {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .interactive-card { transition: transform 160ms ease, box-shadow 160ms ease; }
+  .interactive-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-card-hover); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-preview[open], .interactive-tray { animation: none; }
+}
