@@ -4,6 +4,7 @@ import { ThemeProvider, noFlashThemeScript } from "@/components/theme/ThemeProvi
 import { headers } from "next/headers";
 import { defaultLocale, isLocale } from "@/i18n/config";
 import { I18nProvider } from "@/i18n/I18nProvider";
+import ScrollMotion from "@/components/ui/ScrollMotion";
 
 // NOTE: fonts are loaded via a <link> tag rather than next/font/google.
 // next/font/google fetches font files at BUILD time, which fails in
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col bg-paper">
         <ThemeProvider><I18nProvider locale={locale}>{children}</I18nProvider></ThemeProvider>
+        <ScrollMotion />
       </body>
     </html>
   );
