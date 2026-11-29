@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source not "../../studio";
+@source not "../../public/studio-assets";
 
 @theme {
   --color-navy: #10264b;

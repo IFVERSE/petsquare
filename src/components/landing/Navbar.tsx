@@ -14,6 +14,7 @@ const links = [
   ["Deals", "/deals"],
   ["Services", "/services"],
   ["Club", "/club"],
+  ["3D Studio", "/studio"],
   ["For business", "/#for-business"],
 ];
 

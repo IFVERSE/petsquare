@@ -1,4 +1,5 @@
 {
+  "installCommand": "npm ci && npm run studio:install",
   "crons": [
     { "path": "/api/pet-data/sync", "schedule": "17 3 * * *" }
   ]

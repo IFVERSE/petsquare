@@ -1,0 +1,133 @@
+name: PetSquare 3D Studio builds
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "studio-v*"
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-22.04, target: x86_64-unknown-linux-gnu, bundles: 'deb,rpm,appimage' }
+          - { runner: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, bundles: 'deb,rpm,appimage' }
+          - { runner: windows-2022, target: x86_64-pc-windows-msvc, bundles: 'msi,nsis' }
+          - { runner: windows-2022, target: aarch64-pc-windows-msvc, bundles: nsis }
+          - { runner: macos-15-intel, target: x86_64-apple-darwin, bundles: dmg }
+          - { runner: macos-15, target: aarch64-apple-darwin, bundles: dmg }
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - run: npm ci
+      - run: npm run tauri -- build --target ${{ matrix.target }} --bundles "${{ matrix.bundles }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-${{ matrix.target }}
+          if-no-files-found: error
+          path: |
+            studio/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.deb
+            studio/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.rpm
+            studio/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.AppImage
+            studio/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.msi
+            studio/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.exe
+            studio/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.dmg
+
+  android:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.0.12077973"
+      - run: npm ci
+      - run: |
+          chmod +x src-tauri/gen/android/gradlew
+          cp -r src-tauri/icons/android/. src-tauri/gen/android/app/src/main/res/
+          export NDK_HOME="$ANDROID_HOME/ndk/27.0.12077973"
+          npm run tauri -- android build --debug --apk --split-per-abi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-android-debug
+          if-no-files-found: error
+          path: studio/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+
+  checksums:
+    needs: [desktop, android]
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: studio-*
+          path: release
+      - name: Package studio source
+        run: git archive --format=zip --output=release/studio-source.zip HEAD studio .github/workflows/studio-build.yml
+      - name: Package installers by platform
+        working-directory: release
+        run: |
+          for platform in studio-*/; do
+            zip -qr "${platform%/}.zip" "$platform"
+          done
+      - name: Generate SHA-256 checksums
+        working-directory: release
+        run: sha256sum studio-*.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-release
+          path: |
+            release/studio-*.zip
+            release/SHA256SUMS
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/studio-v')
+    needs: checksums
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-release
+          path: release
+      - name: Draft GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          STUDIO_TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$STUDIO_TAG" --verify-tag --draft --generate-notes release/*.zip release/SHA256SUMS

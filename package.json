@@ -21,7 +21,13 @@
     "test:products:browser": "node tests/browser/product-finder.mjs",
     "test:guide": "node --test tests/support-guide.test.ts",
     "test:guide:browser": "node tests/browser/support-guide.mjs",
-    "test:responsive": "node tests/browser/responsive-smoke.mjs"
+    "test:responsive": "node tests/browser/responsive-smoke.mjs",
+    "test:studio:browser": "node tests/browser/studio.mjs",
+    "studio:install": "npm ci --prefix studio --no-audit --no-fund",
+    "studio:build": "npm run build:web --prefix studio -- --base=/studio-assets/ --outDir=../public/studio-assets --emptyOutDir && node studio/scripts/package-web-source.mjs",
+    "studio:desktop": "npm run dev:desktop --prefix studio",
+    "prebuild": "npm run studio:build",
+    "predev": "npm run studio:build"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.5",
